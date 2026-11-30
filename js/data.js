@@ -29,7 +29,7 @@ const instruments = [
     "description": "Полноразмерная клавиатура для занятий дома. Есть встроенные динамики и выход для наушников.",
     "specs": "88 клавиш · молоточковая механика",
     "price": 58900,
-    "discountPercent": 0,
+    "discountPercent": 8,
     "isAvailable": true
   },
   {
@@ -39,7 +39,7 @@ const instruments = [
     "description": "Компактная установка с сетчатыми пэдами и выходом для наушников.",
     "specs": "4 пэда · 3 тарелки",
     "price": 46900,
-    "discountPercent": 0,
+    "discountPercent": 12,
     "isAvailable": true
   },
   {
@@ -49,7 +49,7 @@ const instruments = [
     "description": "Латунный саксофон для первых уроков и игры в ансамбле.",
     "specs": "Строй ми-бемоль · футляр",
     "price": 51900,
-    "discountPercent": 0,
+    "discountPercent": 10,
     "isAvailable": true
   },
   {
@@ -79,7 +79,7 @@ const instruments = [
     "description": "Лёгкая укулеле для первых аккордов и поездок.",
     "specs": "Сопрано · 4 нейлоновые струны",
     "price": 5900,
-    "discountPercent": 0,
+    "discountPercent": 10,
     "isAvailable": true
   },
   {
@@ -128,6 +128,7 @@ const favoriteKey = 'resonance-favorites';
 const instrumentPriceFormatter = new Intl.NumberFormat('ru-RU', {
   style: 'currency',
   currency: 'RUB',
+  minimumFractionDigits: 0,
   maximumFractionDigits: 2,
 });
 

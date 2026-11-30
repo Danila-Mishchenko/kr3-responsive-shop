@@ -8,9 +8,10 @@
     <link rel="icon" href="images/harp-logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css?v=4" />
-    <link rel="stylesheet" href="css/music.css?v=23" />
-    <script defer src="js/data.js?v=5"></script>
+    <link rel="stylesheet" href="css/music.css?v=24" />
+    <script defer src="js/data.js?v=6"></script>
     <script defer src="js/store.js?v=4"></script>
+    <script defer src="js/product-discount.js?v=1"></script>
     <script defer src="js/services.js?v=4"></script>
     <script defer src="js/appearance.js?v=6"></script>
     <script defer src="js/aria.js?v=1"></script>
@@ -170,6 +171,10 @@
             Еловая дека и широкий звучный корпус. Подходит для аккордов и перебора.
           </p>
           <p class="product__price" id="product-price">18 900 ₽</p>
+          <div class="product__discount" id="product-discount" hidden>
+            <strong id="product-discount-label"></strong>
+            <p id="product-discount-calculation"></p>
+          </div>
           <p id="product-availability">В наличии</p>
           <div class="product__actions">
             <a class="button button--primary" id="product-order" href="order.html?item=acoustic">

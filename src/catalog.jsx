@@ -180,6 +180,7 @@ function ProductCard({ product, selected, onFavorite }) {
             <>
               {' '}
               <s>{formatPrice(price)}</s>
+              <span className="discount-badge">−{discountPercent}%</span>
             </>
           )}
         </p>

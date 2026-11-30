@@ -2612,3 +2612,29 @@ h1,
     transition: transform 550ms ease-out;
   }
 }
+
+/* Расчёт скидки и отметка в каталоге */
+.product__discount {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--color-primary);
+  border-radius: 6px;
+  background: #dcefe7;
+  color: #174c3a;
+}
+
+.product__discount p {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.discount-badge {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #dcefe7;
+  color: #174c3a;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
