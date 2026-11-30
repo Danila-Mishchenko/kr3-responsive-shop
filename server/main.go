@@ -4,6 +4,7 @@ import (
 	"flag"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
@@ -12,11 +13,18 @@ func main() {
 	address := flag.String("addr", "127.0.0.1:8080", "локальный адрес сервера")
 	flag.Parse()
 
+	data, err := os.Open("data/products.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+	products, err := readProducts(data)
+	data.Close()
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /api/products", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		http.ServeFile(w, r, "data/products.json")
-	})
+	mux.HandleFunc("GET /api/products", productHandler(products))
 
 	files := http.FileServer(http.Dir("."))
 	for _, folder := range []string{"/css/", "/images/", "/js/"} {

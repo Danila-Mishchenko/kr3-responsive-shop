@@ -21,15 +21,22 @@ function filtersFromUrl() {
   };
 }
 
+function filterParams(filters) {
+  const params = new URLSearchParams();
+  for (const category of filters.category) params.append('category', category);
+  for (const key of ['price-from', 'price-to']) {
+    if (filters[key] !== '') params.set(key, filters[key]);
+  }
+  return params;
+}
+
 function updateFilterUrl(filters) {
   if (location.protocol === 'file:') return;
 
   const url = new URL(location.href);
-  for (const [key, value] of Object.entries(filters)) {
-    url.searchParams.delete(key);
-    for (const entry of [value].flat().filter(Boolean))
-      url.searchParams.append(key, entry);
-  }
+  for (const key of Object.keys(filters)) url.searchParams.delete(key);
+  for (const [key, value] of filterParams(filters))
+    url.searchParams.append(key, value);
   history.replaceState(null, '', url);
 }
 
@@ -214,7 +221,6 @@ function ProductCard({ product, selected, onFavorite }) {
 }
 
 function Catalog() {
-  const [products, setProducts] = useState(instruments);
   const [draft, setDraft] = useState(filtersFromUrl);
   const [filters, setFilters] = useState(filtersFromUrl);
   const [catalogPage, setCatalogPage] = useState(1);
@@ -222,32 +228,35 @@ function Catalog() {
     readFavoriteIds(instruments),
   );
   const [favoriteMessage, setFavoriteMessage] = useState('');
-  const [serverMessage, setServerMessage] = useState('');
+  const [serverResult, setServerResult] = useState(null);
+  const useGo = query.get('source') === 'go';
+  const filterKey = filterParams(filters).toString();
   const count = useRef(null);
 
   useEffect(() => {
-    if (query.get('source') !== 'go') return;
+    if (!useGo) return;
 
     const controller = new AbortController();
     async function loadProducts() {
       try {
-        const response = await fetch('api/products', {
+        const response = await fetch(`api/products?${filterKey}`, {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error('Каталог недоступен');
         const loaded = await response.json();
-        setProducts(loaded);
-        setCatalogPage(1);
-        setServerMessage('Данные каталога получены с Go-сервера.');
-      } catch (error) {
-        if (error.name !== 'AbortError')
-          setServerMessage('Go-сервер недоступен. Показан локальный каталог.');
+        if (!controller.signal.aborted) {
+          setServerResult({ filterKey, products: loaded });
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setServerResult({ filterKey, products: null });
+        }
       }
     }
 
     loadProducts();
     return () => controller.abort();
-  }, []);
+  }, [useGo, filterKey]);
 
   function applyFilters(next) {
     setFilters(next);
@@ -270,18 +279,23 @@ function Catalog() {
   const from = Number(filters['price-from']) || 0;
   const to =
     filters['price-to'] === '' ? Infinity : Number(filters['price-to']);
-  const matches = products.filter((product) => {
-    const price = instrumentFinalPrice(product);
-    const categoryMatches =
-      !filters.category.length ||
-      filters.category.some((code) => categories[code] === product.category);
-    return categoryMatches && price >= from && price <= to;
-  });
+  const currentResult =
+    serverResult?.filterKey === filterKey ? serverResult : null;
+  const matches =
+    currentResult?.products ??
+    instruments.filter((product) => {
+      const price = instrumentFinalPrice(product);
+      const categoryMatches =
+        !filters.category.length ||
+        filters.category.some((code) => categories[code] === product.category);
+      return categoryMatches && price >= from && price <= to;
+    });
   const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
-  const first = (catalogPage - 1) * pageSize;
+  const visiblePage = Math.min(catalogPage, totalPages);
+  const first = (visiblePage - 1) * pageSize;
 
   function changePage(step) {
-    setCatalogPage(catalogPage + step);
+    setCatalogPage(visiblePage + step);
     count.current.focus({ preventScroll: true });
     count.current.scrollIntoView({ block: 'center' });
   }
@@ -298,7 +312,15 @@ function Catalog() {
         <p id="favorite-status" role="status">
           {favoriteMessage}
         </p>
-        {serverMessage && <p role="status">{serverMessage}</p>}
+        {useGo && (
+          <p role="status">
+            {currentResult?.products
+              ? 'Товары отфильтрованы на Go-сервере.'
+              : currentResult
+                ? 'Go-сервер недоступен. Использован фильтр в браузере.'
+                : 'Проверяем товары на Go-сервере…'}
+          </p>
+        )}
         <p id="catalog-count" role="status" ref={count} tabIndex={-1}>
           {matches.length
             ? `Найдено: ${matches.length}`
@@ -319,19 +341,19 @@ function Catalog() {
             className="button button--secondary"
             id="catalog-prev"
             type="button"
-            disabled={catalogPage === 1}
+            disabled={visiblePage === 1}
             onClick={() => changePage(-1)}
           >
             Назад
           </button>
           <span id="catalog-page" role="status">
-            {catalogPage} / {totalPages}
+            {visiblePage} / {totalPages}
           </span>
           <button
             className="button button--secondary"
             id="catalog-next"
             type="button"
-            disabled={catalogPage === totalPages}
+            disabled={visiblePage === totalPages}
             onClick={() => changePage(1)}
           >
             Далее
@@ -342,7 +364,5 @@ function Catalog() {
   );
 }
 
-logProductDemo(
-  instruments.find((product) => product.discountPercent > 0) || instruments[0],
-);
+showProductDemo(instruments.find((product) => product.id === 'electric'));
 createRoot(document.getElementById('catalog-app')).render(<Catalog />);

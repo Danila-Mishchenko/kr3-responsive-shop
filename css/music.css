@@ -2561,3 +2561,54 @@ h1,
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Карточки каталога */
+.product-demo {
+  padding: 16px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.product-demo summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-catalog .instrument-card__body {
+    animation: catalog-card-in 270ms ease-out both;
+  }
+
+  @keyframes catalog-card-in {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .page-catalog .instrument-picture {
+    position: relative;
+  }
+
+  .page-catalog .instrument-picture::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 33%, #ffffff73 50%, transparent 67%);
+    content: '';
+    pointer-events: none;
+    transform: translateX(-105%);
+  }
+
+  .page-catalog .instrument-card:hover .instrument-picture::after {
+    transform: translateX(105%);
+    transition: transform 550ms ease-out;
+  }
+}

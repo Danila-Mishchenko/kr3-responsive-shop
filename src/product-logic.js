@@ -33,14 +33,19 @@ function describeInstrument(product) {
   return `${product.title}. ${product.specs}. ${formatInstrumentPrice(product)}. ${instrumentStatus(product)}.`;
 }
 
-function logProductDemo(product) {
+function showProductDemo(product) {
+  if (!product) return;
+  const description = describeInstrument(product);
+  const summary = document.getElementById('product-demo-summary');
+  summary.textContent = `${description} Скидка: ${product.discountPercent}% (${formatPrice(calculateDiscount(product))}).`;
+
   console.group('Практическая работа №15 — ' + product.title);
   console.log('Объект товара:', product);
   console.log('Исходная цена:', formatPrice(product.price));
   console.log('Сумма скидки:', formatPrice(calculateDiscount(product)));
   console.log('Цена со скидкой:', formatInstrumentPrice(product));
   console.log('Статус:', instrumentStatus(product));
-  console.log('Краткое описание:', describeInstrument(product));
+  console.log('Краткое описание:', description);
   console.groupEnd();
 }
 
